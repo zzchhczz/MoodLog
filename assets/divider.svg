@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="28" viewBox="0 0 1280 28" fill="none" role="img">
+<defs>
+<linearGradient id="dl" x1="120" y1="14" x2="596" y2="14" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ff4d6d" stop-opacity="0"/>
+  <stop offset="0.7" stop-color="#ff4d6d" stop-opacity="0.5"/>
+  <stop offset="1" stop-color="#ff4d6d" stop-opacity="0.95"/>
+</linearGradient>
+<linearGradient id="dr" x1="1160" y1="14" x2="684" y2="14" gradientUnits="userSpaceOnUse">
+  <stop offset="0" stop-color="#ff4d6d" stop-opacity="0"/>
+  <stop offset="0.7" stop-color="#ff4d6d" stop-opacity="0.5"/>
+  <stop offset="1" stop-color="#ff4d6d" stop-opacity="0.95"/>
+</linearGradient>
+<filter id="dglow" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<rect x="120" y="13" width="470" height="2" rx="1" fill="url(#dl)"/>
+<rect x="690" y="13" width="470" height="2" rx="1" fill="url(#dr)"/>
+<circle cx="640" cy="14" r="11" fill="#ff4d6d" opacity="0.5" filter="url(#dglow)"/>
+<path d="M640 3.5l9.5 10.5-9.5 10.5-9.5-10.5z" fill="#ff4d6d"/>
+<path d="M640 8.2l4.8 5.8-4.8 5.8-4.8-5.8z" fill="#f9e9e9"/>
+<circle cx="606" cy="14" r="2.6" fill="#ff4d6d" opacity="0.85"/>
+<circle cx="674" cy="14" r="2.6" fill="#ff4d6d" opacity="0.85"/>
+<path d="M594 10.4l3.6 3.6-3.6 3.6-3.6-3.6z" fill="#ff8fa3" opacity="0.85"/>
+<path d="M686 10.4l3.6 3.6-3.6 3.6-3.6-3.6z" fill="#ff8fa3" opacity="0.85"/>
+</svg>
