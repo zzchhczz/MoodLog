@@ -104,30 +104,89 @@ jobs:
             ls -la dist >&2
             exit 1
           fi
+          VERSION="${GITHUB_REF_NAME#v}"
+          RAW="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/assets"
+          cat > release-notes.md <<EOF
+          <div align="center">
+
+          **English** · [Русский](#русский)
+
+          </div>
+
+          <div align="center">
+            <img src="${RAW}/hero-en.svg" width="100%" alt="MoodLog — a private mood diary with Minimalism, Liquid Glass and Frosted Glass styles">
+          </div>
+
+          <a id="english"></a>
+
+          ## English
+
+          **MoodLog ${VERSION}** — a private mood diary for Android, redesigned in the GlassAlarm visual language with three looks: **Minimalism**, **Liquid Glass** and **Frosted Glass**. No accounts, no ads, no analytics, no cloud — everything stays on the device. Licensed under GNU GPL v3.0.
+
+          ### What's new in ${VERSION}
+          - **Welcome screen with live theme choice** — Minimalism, Liquid Glass and Frosted Glass tiles, language switch and feature highlights.
+          - **Reference mood faces 1:1** — teal laughing face with tongue, lime smile, blue neutral, orange worried frown and red scrunched >< face, drawn as exact vector paths.
+          - **GlassAlarm design system** — translucent gradient cards, hairline specular rim, animated colour orbs, glowing glass dock and pill buttons.
+          - **Appearance screen** — glass depth, 10 accent palettes, mood colour palettes, face style, background, font, dock and colour-mode shortcuts.
+
+          ### Highlights
+          - Maximum customization: 10 accent palettes, glass depth, mood palettes, face styles, 7 built-in fonts + custom TTF/OTF import, background photo with dim/blur, floating dock and text scale.
+          - Mood diary with notes, photos, voice notes, activities, calendar, statistics, goals, achievements, reports, widgets and reminders.
+          - Local-first: no accounts, ads or cloud; optional end-to-end encrypted sync over your own FTP/FTPS/SFTP.
+          - Russian and English localization, selectable on the welcome screen.
+          - Built and released entirely with GitHub Actions.
+
+          ### Install
+          1. Download **\`MoodLog-${VERSION}.apk\`** below — the file without \`-debug\` is the release build.
+          2. Allow installation from unknown apps for your file manager or browser.
+          3. Open the APK and follow the welcome screen: choose language, style, mood palette, activities and reminder.
+
+          Checksums: see \`SHA256SUMS.txt\` in the release assets.
+
+          <div align="center">
+            <img src="${RAW}/divider.svg" width="100%" alt="">
+          </div>
+
+          <div align="center">
+
+          **Русский** · [English](#english)
+
+          </div>
+
+          <div align="center">
+            <img src="${RAW}/hero-ru.svg" width="100%" alt="MoodLog — личный дневник настроения в стилях Минимализм, Liquid Glass и Frosted Glass">
+          </div>
+
+          <a id="русский"></a>
+
+          ## Русский
+
+          **MoodLog ${VERSION}** — личный дневник настроения для Android, полностью перерисованный в визуальном языке GlassAlarm с тремя стилями: **Минимализм**, **Liquid Glass** и **Frosted Glass**. Без аккаунтов, рекламы, аналитики и облака — всё остаётся на устройстве. Лицензия GNU GPL v3.0.
+
+          ### Что нового в ${VERSION}
+          - **Приветственный экран с живым выбором темы** — плитки «Минимализм», Liquid Glass и Frosted Glass, переключатель языка и список возможностей.
+          - **Смайлики настроения 1:1** — бирюзовое смеющееся лицо с языком, лаймовая улыбка, синее нейтральное, оранжевое встревоженное и красное с зажмуренными >< глазами, нарисованные точными векторными путями.
+          - **Дизайн-система GlassAlarm** — полупрозрачные градиентные карточки, тонкий блик-кант, анимированные цветные сферы, светящийся стеклянный док и кнопки-пилюли.
+          - **Экран «Оформление»** — глубина стекла, 10 акцентных палитр, палитры настроений, стиль смайликов и переходы к фону, шрифтам, доку и цветовому режиму.
+
+          ### Возможности
+          - Максимальная кастомизация: 10 акцентных палитр, глубина стекла, палитры настроений, стили лиц, 7 встроенных шрифтов + импорт своих TTF/OTF, фото фона с затемнением/размытием, плавающий док и масштаб текста.
+          - Дневник с заметками, фото, голосовыми заметками, занятиями, календарём, статистикой, целями, достижениями, отчётами, виджетами и напоминаниями.
+          - Приватность по умолчанию: без аккаунтов, рекламы и облака; опциональная сквозная шифрованная синхронизация через ваш FTP/FTPS/SFTP.
+          - Русский и английский языки, переключаются на приветственном экране.
+          - Сборка и релизы полностью через GitHub Actions.
+
+          ### Установка
+          1. Скачайте **\`MoodLog-${VERSION}.apk\`** ниже — файл без \`-debug\` является релизной сборкой.
+          2. Разрешите установку из неизвестных источников для файлового менеджера или браузера.
+          3. Откройте APK и пройдите приветственный экран: выберите язык, стиль, палитру настроений, занятия и напоминание.
+
+          Контрольные суммы: см. \`SHA256SUMS.txt\` в ассетах релиза.
+          EOF
           gh release create "${GITHUB_REF_NAME}" \
             "$RELEASE_APK" \
             "$DEBUG_APK" \
             dist/SHA256SUMS.txt \
             --repo "${GITHUB_REPOSITORY}" \
             --title "MoodLog ${GITHUB_REF_NAME}" \
-            --notes-file - <<EOF
-          ## MoodLog ${GITHUB_REF_NAME}
-
-          A private mood diary for Android, redesigned in the GlassAlarm visual language with three looks: **Minimalism**, **Liquid Glass** and **Frosted Glass**.
-
-          ### Highlights
-          - Welcome screen with live theme choice: Minimalism, Liquid Glass and Frosted Glass, plus language selection.
-          - Reference mood faces 1:1: teal laughing face, lime smile, blue neutral, orange worried frown and red scrunched >< face.
-          - Maximum customization: 10 accent palettes, glass depth, mood palettes, face styles, fonts + custom font import, background photo with blur/dim, dock, colour mode and more.
-          - Mood diary with notes, photos, voice notes, activities, calendar, statistics, goals, achievements, reports, widgets and reminders.
-          - Local-first: no accounts, ads or cloud; optional end-to-end encrypted sync over your own FTP/FTPS/SFTP.
-          - Russian and English localization, selectable on the welcome screen.
-          - Built entirely with GitHub Actions.
-
-          ### Install
-          1. Download the release APK below (the file without "-debug").
-          2. Allow installation from unknown apps for your file manager or browser.
-          3. Open the APK and follow the welcome screen.
-
-          SHA-256 checksums are attached in SHA256SUMS.txt.
-          EOF
+            --notes-file release-notes.md
