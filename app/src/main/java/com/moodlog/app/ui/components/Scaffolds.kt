@@ -159,10 +159,10 @@ fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean, onChang
 }
 
 @Composable
-fun SectionLabel(text: String) {
+fun SectionLabel(text: String, modifier: Modifier = Modifier) {
     Text(
         text.uppercase(),
-        Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
+        modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
         color = MoodTheme.colors.textTertiary,
         fontSize = 11.sp,
         fontWeight = FontWeight.Medium,

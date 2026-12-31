@@ -233,7 +233,7 @@ fun ThemesScreen(
         SectionLabel(stringResource(R.string.welcome_feature_custom_title))
         GlossyCard(Modifier.fillMaxWidth(), shape = RoundedCornerShape(26.dp), contentPadding = PaddingValues(6.dp)) {
             SettingRow(Icons.Rounded.Image, Color(0xFF34D399), stringResource(R.string.bg_title), stringResource(R.string.bg_hint), onOpenBackground)
-            SettingRow(Icons.Rounded.TextFields, Color(0xFFA78BFA), stringResource(R.string.font_title), stringResource(R.string.settings_font_desc), onOpenFont)
+            SettingRow(Icons.Rounded.TextFields, Color(0xFFA78BFA), stringResource(R.string.font_title), stringResource(R.string.font_import_hint), onOpenFont)
             SettingRow(Icons.Rounded.Dock, Color(0xFFFBBF24), stringResource(R.string.more_dock), stringResource(R.string.dock_style), onOpenDock)
             SettingRow(Icons.Rounded.ColorLens, Color(0xFF60A5FA), stringResource(R.string.color_mode_title), stringResource(R.string.color_mode_note), onOpenColorMode)
         }
