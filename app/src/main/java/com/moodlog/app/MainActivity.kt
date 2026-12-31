@@ -31,10 +31,17 @@ import com.moodlog.app.domain.ThemeMode
 import com.moodlog.app.ui.AppViewModel
 import com.moodlog.app.ui.navigation.MoodLogNavHost
 import com.moodlog.app.ui.navigation.Routes
-import com.moodlog.app.ui.theme.AppThemes
 import com.moodlog.app.ui.theme.MoodLogTheme
 import com.moodlog.app.ui.theme.MoodTheme
+import com.moodlog.app.ui.theme.PaletteKey
+import com.moodlog.app.ui.theme.StyleMode
 import com.moodlog.app.ui.theme.themedBackground
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.remember
 import android.os.Build
 import androidx.compose.foundation.background
@@ -70,14 +77,20 @@ class MainActivity : AppCompatActivity() { // AppCompat нужен для сме
         setContent {
             val vm: AppViewModel = hiltViewModel()
             val settings by vm.settings.collectAsStateWithLifecycle()
-            val spec = remember(settings?.appThemeId, settings?.customThemesJson) {
-                AppThemes.resolve(settings?.appThemeId ?: com.moodlog.app.domain.DEFAULT_THEME_ID, settings?.customThemesJson ?: "")
+            val s0 = settings
+            val style = s0?.style ?: StyleMode.LIQUID_GLASS
+            val palette = s0?.palette ?: PaletteKey.CRIMSON
+            val modeDark = (s0?.themeMode ?: ThemeMode.DARK).resolveDark()
+            // Liquid Glass is always a deep-dark look, Frosted Glass is always airy light,
+            // Minimalism follows the chosen colour mode (dark / light / AMOLED).
+            val dark = when (style) {
+                StyleMode.FROSTED_GLASS -> false
+                StyleMode.LIQUID_GLASS -> true
+                StyleMode.MINIMAL -> modeDark
             }
-            val modeDark = (settings?.themeMode ?: ThemeMode.DARK).resolveDark()
-            val dark = if (spec.followsMode) modeDark else spec.dark
+            val amoled = style == StyleMode.MINIMAL && modeDark && s0?.themeMode == ThemeMode.AMOLED
             val locked by lockState.locked.collectAsStateWithLifecycle()
             val scope = androidx.compose.runtime.rememberCoroutineScope()
-            val s0 = settings
             if (s0 != null) {
                 UiPrefs.update(s0, android.text.format.DateFormat.is24HourFormat(this@MainActivity))
                 lockOnBg = s0.hasPin && s0.lockOnBackground
@@ -104,12 +117,24 @@ class MainActivity : AppCompatActivity() { // AppCompat нужен для сме
                 if (start.value == null && s != null) start.value = if (s.onboardingDone || getSharedPreferences("moodlog_boot", MODE_PRIVATE).getBoolean("onboarded", false)) Routes.ENTRIES else Routes.ONBOARDING
             }
             MoodLogTheme(
-                dark, amoled = settings?.themeMode == ThemeMode.AMOLED, dynamic = settings?.dynamicColor == true,
-                fontKey = settings?.fontKey ?: "default", customFontsJson = settings?.customFontsJson ?: "", fontScale = settings?.fontScale ?: 1f, spec = spec,
+                dark, amoled = amoled, dynamic = settings?.dynamicColor == true,
+                fontKey = settings?.fontKey ?: "default", customFontsJson = settings?.customFontsJson ?: "", fontScale = settings?.fontScale ?: 1f,
+                style = style, palette = palette, glassDepth = s0?.glassDepth ?: 0.5f,
             ) {
                 val backdrop = androidx.compose.ui.graphics.rememberGraphicsLayer()
+                val driftTransition = rememberInfiniteTransition(label = "backgroundDrift")
+                val driftState = driftTransition.animateFloat(
+                    initialValue = -1f,
+                    targetValue = 1f,
+                    animationSpec = infiniteRepeatable(
+                        animation = tween(18000, easing = LinearEasing),
+                        repeatMode = RepeatMode.Reverse,
+                    ),
+                    label = "backgroundDriftValue",
+                )
+                val drift = if (s0?.animations != false) driftState.value else 0f
                 Box(Modifier.fillMaxSize()) {
-                Box(Modifier.fillMaxSize().drawWithContent { recordInto(backdrop) }.themedBackground(MoodTheme.colors)) {
+                Box(Modifier.fillMaxSize().drawWithContent { recordInto(backdrop) }.themedBackground(MoodTheme.colors, drift)) {
                 // Своё фото на заднем фоне: поверх фона темы, с затемнением и (Android 12+) размытием.
                 val bg = settings?.bgImage
                 if (bg != null) {

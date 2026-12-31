@@ -2,11 +2,11 @@ package com.moodlog.app.ui.mood
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
-import android.widget.Toast
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,13 +21,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -38,15 +42,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -55,6 +60,7 @@ import com.moodlog.app.R
 import com.moodlog.app.data.db.MoodLevelEntity
 import com.moodlog.app.domain.FaceStyle
 import com.moodlog.app.ui.components.MoodFace
+import com.moodlog.app.ui.components.pressClickable
 import com.moodlog.app.ui.components.sharedFace
 import com.moodlog.app.ui.theme.Dimens
 import com.moodlog.app.ui.theme.MoodTheme
@@ -80,89 +86,198 @@ fun MoodPickScreen(
 
     LaunchedEffect(pending) {
         val id = pending ?: return@LaunchedEffect
-        delay(450) // даём доиграть пружинную анимацию
+        delay(450) // даём доиграть пружинной анимации
         val s = vm.state.value
         onContinue(s.epochDay, id, s.minuteOfDay)
         pending = null
     }
 
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Dimens.ScreenPadding)) {
+    Column(
+        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = Dimens.ScreenPadding),
+    ) {
         Row(Modifier.fillMaxWidth().padding(top = 8.dp)) {
-            IconButton(onClose) { Icon(Icons.Filled.Close, stringResource(R.string.cd_close)) }
+            Box(
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(c.surface)
+                    .border(0.85.dp, c.cardBorderStrong, CircleShape)
+                    .pressClickable(onClick = onClose),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Rounded.Close, stringResource(R.string.cd_close), tint = c.textPrimary, modifier = Modifier.size(20.dp))
+            }
         }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.mood_title), Modifier.fillMaxWidth(), fontSize = 28.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-            Chip(dayLabel(context, state.epochDay)) {
+        Spacer(Modifier.height(14.dp))
+        Text(
+            stringResource(R.string.mood_title),
+            modifier = Modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.headlineLarge,
+            color = c.textPrimary,
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(14.dp))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            DateTimeChip(
+                icon = Icons.Rounded.CalendarMonth,
+                text = dayLabel(context, state.epochDay),
+            ) {
                 val d = LocalDate.ofEpochDay(state.epochDay)
-                DatePickerDialog(context, { _, y, m, day -> vm.setDate(LocalDate.of(y, m + 1, day).toEpochDay()) }, d.year, d.monthValue - 1, d.dayOfMonth)
-                    .apply { datePicker.maxDate = System.currentTimeMillis() }.show()
+                DatePickerDialog(
+                    context,
+                    { _, y, m, day -> vm.setDate(LocalDate.of(y, m + 1, day).toEpochDay()) },
+                    d.year, d.monthValue - 1, d.dayOfMonth,
+                ).apply { datePicker.maxDate = System.currentTimeMillis() }.show()
             }
             Spacer(Modifier.size(8.dp))
-            Chip(formatMinuteOfDay(state.minuteOfDay)) {
-                TimePickerDialog(context, { _, h, m -> vm.setTime(h, m) }, state.minuteOfDay / 60, state.minuteOfDay % 60, true).show()
+            DateTimeChip(
+                icon = Icons.Rounded.Schedule,
+                text = formatMinuteOfDay(state.minuteOfDay),
+            ) {
+                TimePickerDialog(
+                    context,
+                    { _, h, m -> vm.setTime(h, m) },
+                    state.minuteOfDay / 60, state.minuteOfDay % 60, true,
+                ).show()
             }
         }
         if (state.hasExisting) {
             Spacer(Modifier.height(10.dp))
-            Text(stringResource(R.string.mood_editing_existing), Modifier.fillMaxWidth(), color = c.textSecondary, fontSize = 13.sp, textAlign = TextAlign.Center)
+            Text(
+                stringResource(R.string.mood_editing_existing),
+                modifier = Modifier.fillMaxWidth(),
+                color = c.textSecondary,
+                style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center,
+            )
         }
         Spacer(Modifier.weight(1f))
-        Row(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.Top,
+        ) {
             moods.forEach { m ->
-                MoodChoice(m, style, m.id == state.selectedMoodId, state.selectedMoodId != null, Modifier.weight(1f)) {
+                MoodChoice(
+                    mood = m,
+                    style = style,
+                    selected = m.id == state.selectedMoodId,
+                    anySelected = state.selectedMoodId != null,
+                    modifier = Modifier.weight(1f),
+                ) {
                     if (com.moodlog.app.domain.UiPrefs.vibration) haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     vm.select(m.id)
                     pending = m.id
                 }
             }
         }
-        Spacer(Modifier.height(24.dp))
-        Text(stringResource(R.string.mood_hint), Modifier.fillMaxWidth().padding(horizontal = 16.dp), color = c.textSecondary, textAlign = TextAlign.Center)
-        Spacer(Modifier.weight(1.3f))
+        Spacer(Modifier.height(22.dp))
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Text(
+                stringResource(R.string.mood_hint),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(c.surface)
+                    .border(0.8.dp, c.cardBorder, RoundedCornerShape(18.dp))
+                    .padding(horizontal = 18.dp, vertical = 12.dp),
+                color = c.textSecondary,
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.weight(1.25f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            Row(
-                Modifier.clip(CircleShape).background(c.card)
-                    .clickable(onClick = onEditMoods)
-                    .padding(horizontal = 16.dp, vertical = 10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                Modifier
+                    .widthIn(max = 118.dp)
+                    .clip(RoundedCornerShape(22.dp))
+                    .pressClickable(onClick = onEditMoods)
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Icon(Icons.Filled.Edit, null, Modifier.size(18.dp), tint = c.textSecondary)
-                Spacer(Modifier.size(8.dp))
-                Text(stringResource(R.string.mood_edit_moods), fontSize = 14.sp)
+                Box(
+                    Modifier
+                        .size(46.dp)
+                        .clip(CircleShape)
+                        .background(c.accent.copy(alpha = 0.14f))
+                        .border(1.dp, c.accent.copy(alpha = 0.6f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Edit, null, tint = c.accent, modifier = Modifier.size(20.dp))
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.mood_edit_moods),
+                    color = c.accent,
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                )
             }
         }
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(10.dp))
     }
 }
 
 @Composable
-private fun Chip(text: String, onClick: () -> Unit) {
+private fun DateTimeChip(icon: ImageVector, text: String, onClick: () -> Unit) {
+    val c = MoodTheme.colors
+    val interaction = remember { MutableInteractionSource() }
     Row(
-        Modifier.clip(CircleShape).background(MoodTheme.colors.card).clickable(onClick = onClick).padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        Modifier
+            .clip(RoundedCornerShape(50))
+            .background(c.surface)
+            .border(0.8.dp, c.cardBorder, RoundedCornerShape(50))
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(start = 12.dp, end = 7.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(text, fontWeight = FontWeight.Medium)
-        Icon(Icons.Filled.ArrowDropDown, null)
+        Icon(icon, null, tint = c.accent, modifier = Modifier.size(17.dp))
+        Spacer(Modifier.size(6.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = c.accent, maxLines = 1)
+        Icon(Icons.Rounded.ExpandMore, null, tint = c.accent, modifier = Modifier.size(19.dp))
     }
 }
 
-/** Пружинное увеличение выбранной мордашки, остальные притухают. */
+/** Пружинное увеличение выбранной мордашки, остальные притухают. Лицо рисуется 1:1 как в референсе. */
 @Composable
-private fun MoodChoice(mood: MoodLevelEntity, style: FaceStyle, selected: Boolean, anySelected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val scale by animateFloatAsState(if (selected) 1.3f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow), label = "scale")
+private fun MoodChoice(
+    mood: MoodLevelEntity,
+    style: FaceStyle,
+    selected: Boolean,
+    anySelected: Boolean,
+    modifier: Modifier,
+    onClick: () -> Unit,
+) {
+    val scale by animateFloatAsState(if (selected) 1.24f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow), label = "scale")
     val dim by animateFloatAsState(if (anySelected && !selected) 0.35f else 1f, label = "dim")
     val color = Color(mood.colorArgb)
     Column(
-        modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
-            .graphicsLayer { alpha = dim },
+        modifier
+            .graphicsLayer { alpha = dim }
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(Dimens.FaceLarge).graphicsLayer { scaleX = scale; scaleY = scale }.then(
-            if (style == FaceStyle.OUTLINE) Modifier else Modifier.shadow(6.dp, CircleShape, ambientColor = color, spotColor = color)
-        )) { MoodFace(mood.level, color, Modifier.fillMaxSize().sharedFace("face-${mood.id}"), style) }
-        Spacer(Modifier.height(14.dp))
-        Text(mood.name, color = color, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Box(
+            Modifier
+                .size(56.dp)
+                .graphicsLayer { scaleX = scale; scaleY = scale },
+        ) {
+            MoodFace(mood.level, color, Modifier.fillMaxSize().sharedFace("face-${mood.id}"), style)
+        }
+        Spacer(Modifier.height(12.dp))
+        Text(
+            mood.name,
+            color = color,
+            fontSize = 12.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
+        )
     }
 }

@@ -108,19 +108,20 @@ fun MoodBottomBar(currentRoute: String?, onTab: (String) -> Unit, onAdd: () -> U
     }
     val containerH = if (floating) barH else barH + navInset
     val total = overhang + containerH + if (floating) 8.dp + navInset else 0.dp
-    val shape = if (floating) RoundedCornerShape(50) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val shape = if (floating) RoundedCornerShape(30.dp) else RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
 
     val fill: Color = when (dock.style) {
         DockStyle.TRANSPARENT -> Color.Transparent
-        DockStyle.GLASS -> Color.White.copy(alpha = ((if (c.isDark) 0.16f else 0.85f) * dock.opacity.coerceIn(0f, 1f) / 0.55f).coerceIn(0f, 1f))
+        DockStyle.GLASS -> c.navBackground.copy(alpha = (c.navBackground.alpha * (0.72f + dock.opacity.coerceIn(0f, 1f) * 0.45f)).coerceIn(0f, 1f))
         DockStyle.SOLID -> c.card.copy(alpha = dock.opacity.coerceIn(0.1f, 1f))
     }
     val border = if (dock.style == DockStyle.GLASS) BorderStroke(
-        1.dp, Brush.verticalGradient(listOf(Color.White.copy(alpha = if (c.isDark) 0.40f else 0.9f), Color.White.copy(alpha = 0.04f))),
+        0.8.dp, Brush.linearGradient(listOf(c.cardBorderStrong, c.cardBorder, c.cardBorderSoft)),
     ) else null
 
-    val pillColor = if (dock.pillColor != 0) Color(dock.pillColor) else c.navPill
-    val pillContent = if (dock.pillColor != 0) (if (pillColor.luminance() > 0.55f) Color(0xFF1B1B1B) else Color.White) else c.navPillContent
+    val pillColor = if (dock.pillColor != 0) Color(dock.pillColor) else c.navSelected
+    val pillContent = if (dock.pillColor != 0) (if (pillColor.luminance() > 0.55f) Color(0xFF1B1B1B) else Color.White)
+    else if (c.isFrosted) c.accent else c.accentSecondary
 
     Box(Modifier.fillMaxWidth().height(total)) {
         Box(
@@ -128,7 +129,7 @@ fun MoodBottomBar(currentRoute: String?, onTab: (String) -> Unit, onAdd: () -> U
                 .padding(horizontal = if (floating) 12.dp else 0.dp)
                 .padding(bottom = if (floating) 8.dp + navInset else 0.dp)
                 .fillMaxWidth().height(containerH)
-                .then(if (dock.style == DockStyle.SOLID && dock.opacity > 0.9f) Modifier.shadow(12.dp, shape) else Modifier)
+                .then(if (dock.style != DockStyle.TRANSPARENT) Modifier.shadow(10.dp, shape) else Modifier)
                 .clip(shape).background(fill, shape)
                 .then(if (border != null) Modifier.border(border, shape) else Modifier),
         ) {
@@ -145,7 +146,13 @@ fun MoodBottomBar(currentRoute: String?, onTab: (String) -> Unit, onAdd: () -> U
                     Modifier.offset(x = x + padX - stretch / 2, y = 6.dp)
                         .width((slotW - padX * 2 + stretch).coerceAtLeast(0.dp)).height(barH - 12.dp)
                         .alpha(visible).clip(RoundedCornerShape(50)).background(pillColor)
-                        .then(if (dock.style != DockStyle.SOLID) Modifier.border(1.dp, Color.White.copy(alpha = 0.18f), RoundedCornerShape(50)) else Modifier),
+                        .then(
+                            if (dock.style != DockStyle.SOLID) Modifier.border(
+                                0.8.dp,
+                                if (c.isGlass) c.accent.copy(alpha = 0.35f) else c.cardBorder,
+                                RoundedCornerShape(50),
+                            ) else Modifier,
+                        ),
                 )
                 val iconSize = (if (dock.labels) barH.value * 0.40f else barH.value * 0.50f).coerceIn(20f, 30f).dp
                 Row(Modifier.fillMaxSize()) {
@@ -168,7 +175,7 @@ fun MoodBottomBar(currentRoute: String?, onTab: (String) -> Unit, onAdd: () -> U
 @Composable
 private fun TabCell(tab: TabDef, selected: Boolean, selectedTint: Color, labels: Boolean, iconSize: Dp, onClick: () -> Unit) {
     val c = MoodTheme.colors
-    val tint by animateColorAsState(if (selected) selectedTint else c.textSecondary, label = "tabTint")
+    val tint by animateColorAsState(if (selected) selectedTint else c.textTertiary, label = "tabTint")
     Box(
         Modifier.fillMaxSize().clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -184,18 +191,20 @@ private fun TabCell(tab: TabDef, selected: Boolean, selectedTint: Color, labels:
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 private fun AddButton(onClick: () -> Unit, onLong: () -> Unit, modifier: Modifier, size: Dp = Dimens.AddButtonSize, iconSize: Dp = 34.dp) {
+    val c = MoodTheme.colors
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.92f else 1f, label = "addScale")
     Box(
         modifier.size(size)
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .shadow(12.dp, CircleShape, ambientColor = MoodLogPalette.Accent, spotColor = MoodLogPalette.Accent)
+            .shadow(12.dp, CircleShape, ambientColor = c.accent, spotColor = c.accent)
             .clip(CircleShape)
-            .drawBehind { drawGlossyDisc(MoodLogPalette.Accent, this.size.minDimension) }
+            .background(Brush.linearGradient(listOf(c.accent, c.accentSecondary)))
+            .border(0.8.dp, Color.White.copy(alpha = 0.42f), CircleShape)
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLong),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(Icons.Filled.Add, stringResource(R.string.nav_add), tint = Color.White, modifier = Modifier.size(iconSize))
+        Icon(Icons.Filled.Add, stringResource(R.string.nav_add), tint = c.onAccent, modifier = Modifier.size(iconSize))
     }
 }

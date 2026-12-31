@@ -179,21 +179,76 @@ private fun Color.shiftHue(deg: Float): Color {
 
 // ---------- фон ----------
 
-/** Фон приложения: для Liquid Glass — вертикальный градиент + мягкие цветные «пятна» под стеклом, иначе сплошной цвет. */
-fun Modifier.themedBackground(c: MoodLogColors): Modifier =
-    if (!c.glass) background(c.background)
-    else drawBehind {
-        drawRect(Brush.verticalGradient(listOf(c.bgTop, c.bgBottom)))
-        val w = size.width
-        val h = size.height
-        val r = max(w, h) * 0.55f
-        val alpha = if (c.isDark) 0.5f else 0.55f
-        c.blobs.forEachIndexed { i, col ->
-            val center = when (i % 3) {
-                0 -> Offset(w * 0.12f, h * 0.10f)
-                1 -> Offset(w * 0.92f, h * 0.48f)
-                else -> Offset(w * 0.30f, h * 0.95f)
-            }
-            drawCircle(Brush.radialGradient(listOf(col.copy(alpha = alpha), Color.Transparent), center = center, radius = r), radius = r, center = center)
+/**
+ * Фон приложения в стиле GlassAlarm: вертикальный градиент + плавающие светящиеся сферы
+ * (Liquid / Frosted Glass) или спокойный минималистичный градиент.
+ * [drift] — небольшое смещение сфер для плавной анимации (от -1 до 1).
+ */
+fun Modifier.themedBackground(c: MoodLogColors, drift: Float = 0f): Modifier = drawBehind {
+    drawRect(Brush.verticalGradient(listOf(c.bgTop, c.bgBottom)))
+    if (!c.glass) return@drawBehind
+    val w = size.width
+    val h = size.height
+    val dx = drift * w * 0.026f
+    val dy = drift * h * 0.018f
+    val strength = 1f
+
+    // Sphere A — upper right, warm primary glow.
+    run {
+        val center = Offset(w * 0.92f + dx, h * 0.06f + dy)
+        val r = w * 0.86f
+        val a = if (c.isFrosted) 0.36f else 0.44f
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(c.glowA.copy(alpha = a * strength), c.glowA.copy(alpha = 0.12f * strength), Color.Transparent),
+                center = center, radius = r,
+            ),
+            radius = r, center = center,
+        )
+    }
+    // Sphere B — left middle, secondary glow.
+    run {
+        val center = Offset(w * 0.04f - dx * 0.7f, h * 0.42f - dy * 0.7f)
+        val r = w * 0.74f
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(c.glowB.copy(alpha = 0.30f * strength), c.glowB.copy(alpha = 0.07f * strength), Color.Transparent),
+                center = center, radius = r,
+            ),
+            radius = r, center = center,
+        )
+    }
+    // Sphere C — lower right, accent pulse.
+    run {
+        val center = Offset(w * 0.86f + dx * 0.6f, h * 0.96f + dy * 0.6f)
+        val r = w * 0.90f
+        drawCircle(
+            brush = Brush.radialGradient(
+                listOf(c.glowC.copy(alpha = 0.28f * strength), c.glowC.copy(alpha = 0.05f * strength), Color.Transparent),
+                center = center, radius = r,
+            ),
+            radius = r, center = center,
+        )
+    }
+    // Diagonal light sheet, like light across glass.
+    drawRect(
+        brush = Brush.linearGradient(
+            colors = listOf(
+                c.specular.copy(alpha = if (c.isFrosted) 0.30f else 0.055f),
+                Color.Transparent,
+                c.specular.copy(alpha = if (c.isFrosted) 0.14f else 0.022f),
+            ),
+            start = Offset(0f, 0f),
+            end = Offset(w, h * 0.55f),
+        ),
+    )
+    if (!c.isFrosted) {
+        // Static micro specks (drawn once, not animated).
+        for (i in 0 until 30) {
+            val x = ((i * 73 + 17) % 101) / 101f * w
+            val y = ((i * 37 + 11) % 97) / 97f * h
+            val a = 0.035f + 0.075f * (((i * 13) % 7) / 7f)
+            drawCircle(Color.White.copy(alpha = a), radius = 1.1f * density, center = Offset(x, y))
         }
     }
+}

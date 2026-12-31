@@ -1,33 +1,133 @@
-name: Build APK
+name: Build & Release APK
+
 on:
   push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: moodlog-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   build:
+    name: Unit tests + debug & release APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
-          java-version: 17
-      - name: Install Android SDK packages
+          java-version: '17'
+
+      - name: Install Android platforms and build tools
         run: |
-          SDK="$ANDROID_HOME"
-          SDKM="$SDK/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKM" ]; then SDKM=$(ls -d "$SDK"/cmdline-tools/*/bin/sdkmanager | head -1); fi
-          yes | "$SDKM" --sdk_root="$SDK" --licenses > /dev/null || true
-          "$SDKM" --sdk_root="$SDK" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.14.3
-      - name: Unit tests
-        continue-on-error: true
-        run: gradle :app:testDebugUnitTest --no-daemon --console=plain
-      - name: Build release APK
-        run: gradle :app:assembleRelease --no-daemon --console=plain
-      - uses: actions/upload-artifact@v4
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -maxdepth 3 -type f -name sdkmanager 2>/dev/null | sort -V | tail -1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "sdkmanager not found in $ANDROID_HOME" >&2
+            ls -la "$ANDROID_HOME" || true
+            exit 1
+          fi
+          echo "Using $SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          "$SDKMANAGER" --install "platforms;android-35" "platforms;android-36" "build-tools;35.0.0" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run unit tests and build APKs
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:assembleRelease --stacktrace --no-daemon --console=plain
+
+      - name: Collect APKs and checksums
+        run: |
+          mkdir -p dist
+          VERSION_NAME="$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -1)"
+          echo "APP_VERSION=${VERSION_NAME}" >> "$GITHUB_ENV"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/MoodLog-${VERSION_NAME}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/MoodLog-${VERSION_NAME}.apk"
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt)
+          {
+            echo "## MoodLog — APK ready"
+            echo ""
+            echo "| File | Size |"
+            echo "| --- | ---: |"
+            ls -lh dist/*.apk | awk '{print "| `" $9 "` | " $5 " |"}'
+            echo ""
+            echo "Install: download the APK from this run or from the GitHub Release, allow installation from unknown sources and open it."
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -lh dist
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
         with:
           name: MoodLog-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: dist/*
+          retention-days: 30
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download built APKs
+        uses: actions/download-artifact@v4
+        with:
+          name: MoodLog-apk
+          path: dist
+
+      - name: Create release with APK assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          RELEASE_APK="$(find dist -maxdepth 1 -name 'MoodLog-*.apk' ! -name '*-debug.apk' | head -1)"
+          DEBUG_APK="$(find dist -maxdepth 1 -name 'MoodLog-*-debug.apk' | head -1)"
+          if [ -z "$RELEASE_APK" ] || [ -z "$DEBUG_APK" ]; then
+            echo "Missing APK assets in dist" >&2
+            ls -la dist >&2
+            exit 1
+          fi
+          gh release create "${GITHUB_REF_NAME}" \
+            "$RELEASE_APK" \
+            "$DEBUG_APK" \
+            dist/SHA256SUMS.txt \
+            --repo "${GITHUB_REPOSITORY}" \
+            --title "MoodLog ${GITHUB_REF_NAME}" \
+            --notes-file - <<EOF
+          ## MoodLog ${GITHUB_REF_NAME}
+
+          A private mood diary for Android, redesigned in the GlassAlarm visual language with three looks: **Minimalism**, **Liquid Glass** and **Frosted Glass**.
+
+          ### Highlights
+          - Welcome screen with live theme choice: Minimalism, Liquid Glass and Frosted Glass, plus language selection.
+          - Reference mood faces 1:1: teal laughing face, lime smile, blue neutral, orange worried frown and red scrunched >< face.
+          - Maximum customization: 10 accent palettes, glass depth, mood palettes, face styles, fonts + custom font import, background photo with blur/dim, dock, colour mode and more.
+          - Mood diary with notes, photos, voice notes, activities, calendar, statistics, goals, achievements, reports, widgets and reminders.
+          - Local-first: no accounts, ads or cloud; optional end-to-end encrypted sync over your own FTP/FTPS/SFTP.
+          - Russian and English localization, selectable on the welcome screen.
+          - Built entirely with GitHub Actions.
+
+          ### Install
+          1. Download the release APK below (the file without "-debug").
+          2. Allow installation from unknown apps for your file manager or browser.
+          3. Open the APK and follow the welcome screen.
+
+          SHA-256 checksums are attached in SHA256SUMS.txt.
+          EOF

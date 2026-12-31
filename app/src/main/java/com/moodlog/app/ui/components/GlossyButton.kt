@@ -1,25 +1,21 @@
 package com.moodlog.app.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -28,11 +24,12 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.moodlog.app.ui.theme.Dimens
-import com.moodlog.app.ui.theme.MoodLogPalette
-import com.moodlog.app.ui.theme.darken
-import com.moodlog.app.ui.theme.lighten
+import com.moodlog.app.ui.theme.MoodTheme
 
-/** Объёмная кнопка: нижняя грань, при нажатии верхняя часть «утапливается». Ширину задаёт modifier. */
+/**
+ * GlassAlarm-style pill button: accent gradient fill with a soft top gloss and hairline rim.
+ * Pass a custom [color] (not [Color.Unspecified]) to get a secondary, neutral pill.
+ */
 @Composable
 fun GlossyButton(
     text: String,
@@ -40,29 +37,68 @@ fun GlossyButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     height: Dp = Dimens.ButtonHeight,
-    color: Color = MoodLogPalette.Yellow,
-    edgeColor: Color = MoodLogPalette.YellowEdge,
-    contentColor: Color = MoodLogPalette.OnYellow,
+    color: Color = Color.Unspecified,
+    edgeColor: Color = Color.Unspecified,
+    contentColor: Color = Color.Unspecified,
     fontSize: TextUnit = 18.sp,
 ) {
+    val c = MoodTheme.colors
+    val isPrimary = color == Color.Unspecified
     val interaction = remember { MutableInteractionSource() }
-    val pressed by interaction.collectIsPressedAsState()
-    val edge = Dimens.ButtonEdge
-    val shift by animateDpAsState(if (pressed && enabled) edge else 0.dp, spring(stiffness = Spring.StiffnessMedium), label = "press")
     val shape = RoundedCornerShape(height / 2)
+    val fill = if (isPrimary) {
+        Brush.horizontalGradient(listOf(c.accent, c.accentSecondary))
+    } else {
+        Brush.horizontalGradient(listOf(color, color))
+    }
+    val textColor = when {
+        contentColor != Color.Unspecified -> contentColor
+        isPrimary -> c.onAccent
+        else -> c.textPrimary
+    }
     Box(
         modifier
-            .height(height + edge)
-            .alpha(if (enabled) 1f else 0.5f)
-            .clickable(interactionSource = interaction, indication = null, enabled = enabled, onClick = onClick)
+            .height(height)
+            .alpha(if (enabled) 1f else 0.45f)
+            .pressScale(interaction)
+            .clip(shape)
+            .drawWithCache {
+                val gloss = Brush.verticalGradient(
+                    colors = listOf(
+                        c.specular.copy(alpha = if (c.isGlass) 0.30f else 0.12f),
+                        Color.Transparent,
+                    ),
+                    startY = 0f,
+                    endY = size.height * 0.6f,
+                )
+                onDrawBehind {
+                    drawRect(fill)
+                    drawRect(gloss)
+                }
+            }
+            .border(
+                width = 0.8.dp,
+                color = when {
+                    isPrimary && c.isGlass -> c.specular.copy(alpha = 0.40f)
+                    !isPrimary -> c.cardBorderStrong
+                    else -> Color.Transparent
+                },
+                shape = shape,
+            )
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = enabled,
+                onClick = onClick,
+            ),
+        contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.fillMaxWidth().height(height).align(Alignment.BottomCenter).clip(shape).background(edgeColor))
-        Box(
-            Modifier.fillMaxWidth().height(height).offset(y = shift).clip(shape)
-                .background(Brush.verticalGradient(listOf(color.lighten(0.35f), color, color.darken(0.04f)))),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(text, color = contentColor, fontSize = fontSize, fontWeight = FontWeight.Bold, maxLines = 1)
-        }
+        Text(
+            text = text,
+            color = textColor,
+            fontSize = fontSize,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }

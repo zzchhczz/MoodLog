@@ -16,6 +16,8 @@ import com.moodlog.app.domain.DockStyle
 import com.moodlog.app.domain.FaceStyle
 import com.moodlog.app.domain.ThemeMode
 import com.moodlog.app.domain.TimeFormat
+import com.moodlog.app.ui.theme.PaletteKey
+import com.moodlog.app.ui.theme.StyleMode
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -31,6 +33,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     private object K {
         val onboardingDone = booleanPreferencesKey("onboarding_done")
         val themeMode = stringPreferencesKey("theme_mode")
+        val style = stringPreferencesKey("style_mode")
+        val accentPalette = stringPreferencesKey("accent_palette")
+        val glassDepth = floatPreferencesKey("glass_depth")
         val appTheme = stringPreferencesKey("app_theme_id")
         val customThemes = stringPreferencesKey("custom_themes")
         val dynamic = booleanPreferencesKey("dynamic_color")
@@ -70,11 +75,23 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
         val blockScreenshots = booleanPreferencesKey("block_screenshots")
     }
 
+    private fun legacyStyle(themeId: String): StyleMode = when {
+        themeId == "glass_frost" || themeId == "glass_peach" -> StyleMode.FROSTED_GLASS
+        themeId.startsWith("glass_") -> StyleMode.LIQUID_GLASS
+        else -> StyleMode.MINIMAL
+    }
+
     val settings: Flow<AppSettings> = context.dataStore.data.map { p ->
+        val legacyTheme = p[K.appTheme] ?: DEFAULT_THEME_ID
+        val style = p[K.style]?.let { StyleMode.fromKey(it) } ?: legacyStyle(legacyTheme)
+        val accentPalette = p[K.accentPalette]?.let { PaletteKey.fromKey(it) } ?: PaletteKey.CRIMSON
         AppSettings(
             onboardingDone = p[K.onboardingDone] ?: false,
             themeMode = runCatching { ThemeMode.valueOf(p[K.themeMode] ?: "DARK") }.getOrDefault(ThemeMode.DARK),
-            appThemeId = p[K.appTheme] ?: DEFAULT_THEME_ID,
+            style = style,
+            palette = accentPalette,
+            glassDepth = p[K.glassDepth] ?: 0.5f,
+            appThemeId = legacyTheme,
             customThemesJson = p[K.customThemes] ?: "",
             dynamicColor = p[K.dynamic] ?: false,
             fontKey = p[K.fontKey] ?: "default",
@@ -119,6 +136,9 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     private suspend fun <T> set(key: Preferences.Key<T>, v: T) { context.dataStore.edit { it[key] = v } }
 
     suspend fun setThemeMode(m: ThemeMode) = set(K.themeMode, m.name)
+    suspend fun setStyle(s: StyleMode) = set(K.style, s.key)
+    suspend fun setAccentPalette(p: PaletteKey) = set(K.accentPalette, p.key)
+    suspend fun setGlassDepth(v: Float) = set(K.glassDepth, v.coerceIn(0f, 1f))
     suspend fun setDynamicColor(v: Boolean) = set(K.dynamic, v)
     suspend fun setAppTheme(id: String) = set(K.appTheme, id)
     suspend fun setCustomThemes(json: String) = set(K.customThemes, json)
@@ -175,11 +195,23 @@ class SettingsRepository @Inject constructor(@ApplicationContext private val con
     private fun hash(pin: String, salt: String): String =
         MessageDigest.getInstance("SHA-256").digest("$salt:$pin".toByteArray()).joinToString("") { "%02x".format(it) }
 
-    suspend fun completeOnboarding(language: String, paletteId: String, faceStyle: FaceStyle, hour: Int, minute: Int) {
+    suspend fun completeOnboarding(
+        language: String,
+        paletteId: String,
+        faceStyle: FaceStyle,
+        hour: Int,
+        minute: Int,
+        style: StyleMode,
+        accentPalette: PaletteKey,
+        glassDepth: Float,
+    ) {
         context.dataStore.edit {
             it[K.language] = language
             it[K.palette] = paletteId
             it[K.faceStyle] = faceStyle.name
+            it[K.style] = style.key
+            it[K.accentPalette] = accentPalette.key
+            it[K.glassDepth] = glassDepth.coerceIn(0f, 1f)
             it[K.remindEnabled] = true
             it[K.remindHour] = hour
             it[K.remindMinute] = minute

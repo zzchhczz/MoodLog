@@ -29,7 +29,7 @@ fun appVersion(ctx: android.content.Context): String =
 fun MoreScreen(onNavigate: (String) -> Unit) {
     val c = MoodTheme.colors
     val ctx = LocalContext.current
-    val green = Color(0xFF85C48A); val yellow = Color(0xFFF5BC1C); val blue = Color(0xFF4FC3F7); val purple = Color(0xFF9575CD); val gray = Color(0xFF6C7B84); val red = MoodLogPalette.Accent
+    val green = Color(0xFF15B790); val yellow = Color(0xFFF78C1E); val blue = Color(0xFF56A7D7); val purple = Color(0xFF9575CD); val gray = Color(0xFF8A94A6); val red = MoodTheme.colors.accent
 
     @Composable
     fun Group(vararg rows: Triple<ImageVector, Color, Pair<Int, () -> Unit>>) {
@@ -40,7 +40,7 @@ fun MoreScreen(onNavigate: (String) -> Unit) {
     fun go(r: String) = { onNavigate(r) }
 
     Column(Modifier.fillMaxSize().statusBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(stringResource(R.string.nav_more), Modifier.padding(top = 12.dp, start = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Bold, color = c.textPrimary)
+        Text(stringResource(R.string.nav_more), Modifier.padding(top = 14.dp, start = 4.dp), fontSize = 28.sp, fontWeight = FontWeight.Medium, color = c.textPrimary)
         GlossyCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 MoodFace(5, green, Modifier.size(56.dp))
@@ -98,7 +98,7 @@ fun AboutScreen(onBack: () -> Unit) {
     ScreenScaffold(stringResource(R.string.more_about), onBack) {
         GlossyCard(Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                MoodFace(5, Color(0xFF85C48A), Modifier.size(64.dp))
+                MoodFace(5, Color(0xFF15B790), Modifier.size(64.dp))
                 Spacer(Modifier.width(16.dp))
                 Column {
                     Text(stringResource(R.string.app_name), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = c.textPrimary)

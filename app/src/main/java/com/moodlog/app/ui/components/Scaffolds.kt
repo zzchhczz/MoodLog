@@ -1,6 +1,7 @@
 package com.moodlog.app.ui.components
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.*
@@ -41,15 +42,38 @@ fun ScreenScaffold(
 ) {
     val c = MoodTheme.colors
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = c.textPrimary) }
-            Text(title, Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.textPrimary)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            SubHeaderButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack)
+            Text(
+                title,
+                Modifier.weight(1f).padding(horizontal = 8.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = c.textPrimary,
+                maxLines = 1,
+            )
             trailing()
         }
         Column(
-            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(),
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) { content(); Spacer(Modifier.height(16.dp)) }
+        ) { content(); Spacer(Modifier.height(20.dp)) }
+    }
+}
+
+@Composable
+private fun SubHeaderButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+    val c = MoodTheme.colors
+    Box(
+        Modifier
+            .size(40.dp)
+            .clip(CircleShape)
+            .background(c.surface)
+            .border(0.8.dp, c.cardBorder, CircleShape)
+            .pressClickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, description, tint = c.textPrimary, modifier = Modifier.size(19.dp))
     }
 }
 
@@ -61,11 +85,17 @@ fun ScreenScaffoldFixed(
     trailing: @Composable RowScope.() -> Unit = {},
     content: @Composable BoxScope.() -> Unit,
 ) {
-    val c = MoodTheme.colors
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), tint = c.textPrimary) }
-            Text(title, Modifier.weight(1f), fontSize = 22.sp, fontWeight = FontWeight.Bold, color = c.textPrimary)
+        Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            SubHeaderButton(Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack)
+            Text(
+                title,
+                Modifier.weight(1f).padding(horizontal = 8.dp),
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Medium,
+                color = MoodTheme.colors.textPrimary,
+                maxLines = 1,
+            )
             trailing()
         }
         Box(Modifier.weight(1f).fillMaxWidth().navigationBarsPadding(), content = content)
@@ -74,8 +104,12 @@ fun ScreenScaffoldFixed(
 
 @Composable
 fun IconCircle(icon: ImageVector, color: Color, size: Dp = 40.dp) {
-    Box(Modifier.size(size).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-        Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.55f))
+    val shape = androidx.compose.foundation.shape.RoundedCornerShape(13.dp)
+    Box(
+        Modifier.size(size).clip(shape).background(color.copy(alpha = 0.15f)).border(0.75.dp, color.copy(alpha = 0.24f), shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = color, modifier = Modifier.size(size * 0.50f))
     }
 }
 
@@ -93,10 +127,10 @@ fun SettingRow(
         IconCircle(icon, color)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(title, color = c.textPrimary, fontWeight = FontWeight.SemiBold, fontSize = 16.sp)
-            if (subtitle != null) Text(subtitle, color = c.textSecondary, fontSize = 13.sp)
+            Text(title, color = c.textPrimary, fontWeight = FontWeight.Medium, fontSize = 15.sp)
+            if (subtitle != null) Text(subtitle, color = c.textSecondary, fontSize = 12.sp)
         }
-        trailing?.invoke() ?: if (onClick != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.textSecondary) else Unit
+        trailing?.invoke() ?: if (onClick != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = c.textTertiary) else Unit
     }
 }
 
@@ -111,13 +145,29 @@ fun SwitchRow(title: String, subtitle: String? = null, checked: Boolean, onChang
             Text(title, color = if (enabled) c.textPrimary else c.textSecondary, fontWeight = FontWeight.SemiBold)
             if (subtitle != null) Text(subtitle, color = c.textSecondary, fontSize = 13.sp)
         }
-        Switch(checked, onChange, enabled = enabled, colors = SwitchDefaults.colors(checkedTrackColor = c.accent, checkedThumbColor = Color.White))
+        Switch(
+            checked, onChange, enabled = enabled,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = c.accent,
+                checkedThumbColor = if (c.isFrosted) Color.White else c.onAccent,
+                uncheckedTrackColor = if (c.isLight) c.textPrimary.copy(alpha = 0.14f) else c.surfaceHigh,
+                uncheckedBorderColor = c.cardBorder,
+                uncheckedThumbColor = if (c.isLight) Color.White else Color(0xFFD4D4D8),
+            ),
+        )
     }
 }
 
 @Composable
 fun SectionLabel(text: String) {
-    Text(text, Modifier.padding(start = 8.dp, top = 4.dp), color = MoodTheme.colors.textSecondary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    Text(
+        text.uppercase(),
+        Modifier.padding(start = 4.dp, top = 8.dp, bottom = 2.dp),
+        color = MoodTheme.colors.textTertiary,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 1.5.sp,
+    )
 }
 
 @Composable

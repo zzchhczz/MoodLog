@@ -89,7 +89,15 @@ fun MoodLogNavHost(startDestination: String) {
             composable(Routes.TEMPLATES) { TemplatesScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.REMINDERS) { RemindersScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.FONT) { FontScreen(onBack = { nav.popBackStack() }) }
-            composable(Routes.THEMES) { ThemesScreen(onBack = { nav.popBackStack() }) }
+            composable(Routes.THEMES) {
+                ThemesScreen(
+                    onBack = { nav.popBackStack() },
+                    onOpenBackground = { nav.navigate(Routes.BACKGROUND) },
+                    onOpenFont = { nav.navigate(Routes.FONT) },
+                    onOpenDock = { nav.navigate(Routes.DOCK) },
+                    onOpenColorMode = { nav.navigate(Routes.COLOR_MODE) },
+                )
+            }
             composable(Routes.DOCK) { DockScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.BACKGROUND) { BackgroundScreen(onBack = { nav.popBackStack() }) }
             composable(Routes.COLOR_MODE) { ColorModeScreen(onBack = { nav.popBackStack() }) }

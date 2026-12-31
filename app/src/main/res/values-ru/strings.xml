@@ -646,4 +646,43 @@
     <string name="widget_cal_desc">Месяц одним взглядом</string>
     <string name="legal_terms_text">MoodLog хранит все данные только на вашем устройстве. Нет аккаунтов, рекламы и платежей. Приложение предоставляется «как есть», без гарантий. Вы отвечаете за содержимое своих заметок.</string>
     <string name="legal_privacy_text">Данные никуда не передаются, пока вы сами не настроите синхронизацию со своим FTP/SFTP-сервером; тогда они шифруются вашей фразой. Заметки, фото и настройки не попадают к разработчику.</string>
+
+    <!-- Приветствие, темы и оформление в стиле GlassAlarm -->
+    <string name="welcome_badge">ЛОКАЛЬНО · БЕСПЛАТНО · GPLv3</string>
+    <string name="welcome_title">Ваше настроение. Ваши правила.</string>
+    <string name="welcome_subtitle">Личный дневник настроения со стеклянным дизайном, выразительными смайликами, календарём, статистикой и синхронизацией со своим сервером. Без аккаунта, рекламы и облака.</string>
+    <string name="welcome_language">Язык</string>
+    <string name="welcome_style">Выберите оформление</string>
+    <string name="style_minimal">Минимализм</string>
+    <string name="style_minimal_desc">Глубокий тёмный фон, чёткий контраст и чистый акцент — ничего лишнего.</string>
+    <string name="style_glass">Liquid Glass</string>
+    <string name="style_glass_desc">Полупрозрачные стеклянные карточки, светящиеся цветные сферы и мягкие блики по краям.</string>
+    <string name="style_frosted">Frosted Glass</string>
+    <string name="style_frosted_desc">Молочные матовые панели на мягком светлом фоне, воздушная глубина и деликатные акценты.</string>
+    <string name="welcome_feature_moods_title">Смайлики настроения 1:1</string>
+    <string name="welcome_feature_moods_desc">Пять выразительных лиц, свои палитры, заметки, фото и голос.</string>
+    <string name="welcome_feature_private_title">Приватность по умолчанию</string>
+    <string name="welcome_feature_private_desc">Всё хранится на устройстве; синхронизация — через ваш шифрованный FTP/FTPS/SFTP.</string>
+    <string name="welcome_feature_custom_title">Максимальная кастомизация</string>
+    <string name="welcome_feature_custom_desc">Три стиля, 10 палитр, глубина стекла, шрифты, фоны, док и цветовые режимы.</string>
+    <string name="welcome_continue">Продолжить</string>
+    <string name="onb_style_hint">Это можно изменить позже в «Больше → Темы».</string>
+    <string name="appearance_title">Оформление</string>
+    <string name="appearance_style">Стиль</string>
+    <string name="appearance_glass_depth">Глубина стекла</string>
+    <string name="appearance_glass_depth_desc">%1$d%%</string>
+    <string name="appearance_palette">Акцентная палитра</string>
+    <string name="appearance_mood_palette">Цвета настроений</string>
+    <string name="appearance_face_style">Стиль смайликов</string>
+    <string name="appearance_customize_hint">Максимальная кастомизация: стиль, глубина стекла, 10 акцентных палитр, цвета настроений, шрифты, фоны, док, цветовой режим и другое.</string>
+    <string name="palette_glass_dark">Тёмное стекло</string>
+    <string name="palette_crimson">Малиновое стекло</string>
+    <string name="palette_blue">Синее стекло</string>
+    <string name="palette_violet">Фиолетовое стекло</string>
+    <string name="palette_emerald">Изумрудное стекло</string>
+    <string name="palette_orange">Оранжевое стекло</string>
+    <string name="palette_solar">Солнечное стекло</string>
+    <string name="palette_teal">Бирюзовое стекло</string>
+    <string name="palette_rose">Розовое стекло</string>
+    <string name="palette_minimal">Минимализм</string>
 </resources>

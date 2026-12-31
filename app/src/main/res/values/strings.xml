@@ -639,4 +639,43 @@
     <string name="widget_cal_desc">This month at a glance</string>
     <string name="legal_terms_text">MoodLog stores all data only on your device. There are no accounts, ads or payments. The app is provided as is, without warranties. You are responsible for the content of your notes.</string>
     <string name="legal_privacy_text">No data is sent anywhere unless you set up sync with your own FTP/SFTP server; then data is encrypted with your passphrase. Notes, photos and settings never reach the developer.</string>
+
+    <!-- GlassAlarm-style welcome, themes and appearance -->
+    <string name="welcome_badge">LOCAL · FREE · GPLv3</string>
+    <string name="welcome_title">Your mood. Your rules.</string>
+    <string name="welcome_subtitle">A private mood diary with a glass-clear design, expressive faces, calendar, stats and sync to your own server. No account, no ads, no cloud.</string>
+    <string name="welcome_language">Language</string>
+    <string name="welcome_style">Choose your look</string>
+    <string name="style_minimal">Minimalism</string>
+    <string name="style_minimal_desc">Deep dark surfaces, sharp contrast and a clean accent — nothing extra.</string>
+    <string name="style_glass">Liquid Glass</string>
+    <string name="style_glass_desc">Translucent glass cards, luminous colour orbs and soft specular edges.</string>
+    <string name="style_frosted">Frosted Glass</string>
+    <string name="style_frosted_desc">Milky frosted panels over a soft light backdrop with airy depth and delicate accents.</string>
+    <string name="welcome_feature_moods_title">Mood faces, 1:1</string>
+    <string name="welcome_feature_moods_desc">Five expressive faces, custom palettes, notes, photos and voice.</string>
+    <string name="welcome_feature_private_title">Private by design</string>
+    <string name="welcome_feature_private_desc">Everything stays on the device; sync uses your own encrypted FTP/FTPS/SFTP.</string>
+    <string name="welcome_feature_custom_title">Customize everything</string>
+    <string name="welcome_feature_custom_desc">Three styles, 10 palettes, glass depth, fonts, backgrounds, dock and colour modes.</string>
+    <string name="welcome_continue">Continue</string>
+    <string name="onb_style_hint">You can change this later in More → Themes.</string>
+    <string name="appearance_title">Appearance</string>
+    <string name="appearance_style">Style</string>
+    <string name="appearance_glass_depth">Glass depth</string>
+    <string name="appearance_glass_depth_desc">%1$d%%</string>
+    <string name="appearance_palette">Accent palette</string>
+    <string name="appearance_mood_palette">Mood colours</string>
+    <string name="appearance_face_style">Face style</string>
+    <string name="appearance_customize_hint">Maximum customization: style, glass depth, 10 accent palettes, mood colours, fonts, backgrounds, dock, colour mode and more.</string>
+    <string name="palette_glass_dark">Glass Dark</string>
+    <string name="palette_crimson">Crimson Glass</string>
+    <string name="palette_blue">Blue Glass</string>
+    <string name="palette_violet">Violet Glass</string>
+    <string name="palette_emerald">Emerald Glass</string>
+    <string name="palette_orange">Orange Glass</string>
+    <string name="palette_solar">Solar Glass</string>
+    <string name="palette_teal">Teal Glass</string>
+    <string name="palette_rose">Rose Glass</string>
+    <string name="palette_minimal">Minimal</string>
 </resources>

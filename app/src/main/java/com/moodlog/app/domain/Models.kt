@@ -1,5 +1,7 @@
 package com.moodlog.app.domain
 
+import com.moodlog.app.ui.theme.PaletteKey
+import com.moodlog.app.ui.theme.StyleMode
 import java.util.UUID
 
 /** Тема оформления по умолчанию — Liquid Glass. */
@@ -15,10 +17,10 @@ enum class DockStyle { TRANSPARENT, GLASS, SOLID }
 enum class DockAddMode { RAISED, INLINE, HIDDEN }
 
 data class DockSettings(
-    val style: DockStyle = DockStyle.TRANSPARENT,
+    val style: DockStyle = DockStyle.GLASS,
     val opacity: Float = 0.55f, // непрозрачность фона для GLASS/SOLID
-    val floating: Boolean = false, // «капсула» с отступами вместо полосы на всю ширину
-    val heightDp: Int = 60,
+    val floating: Boolean = true, // «капсула» с отступами вместо полосы на всю ширину
+    val heightDp: Int = 64,
     val labels: Boolean = true,
     val pillColor: Int = 0, // ARGB; 0 = цвет из темы
     val addMode: DockAddMode = DockAddMode.RAISED,
@@ -29,7 +31,13 @@ data class DockSettings(
 data class AppSettings(
     val onboardingDone: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val appThemeId: String = DEFAULT_THEME_ID, // id темы из AppThemes или своей (customThemesJson)
+    /** Новая система оформления в стиле GlassAlarm: минимализм, Liquid Glass или Frosted Glass. */
+    val style: StyleMode = StyleMode.LIQUID_GLASS,
+    /** Акцентная палитра для выбранного стиля. */
+    val palette: PaletteKey = PaletteKey.CRIMSON,
+    /** 0 = crystal clear glass, 1 = dense frosted panels. */
+    val glassDepth: Float = 0.5f,
+    val appThemeId: String = DEFAULT_THEME_ID, // legacy id из AppThemes (для совместимости: старые установки)
     val customThemesJson: String = "", // свои темы, JSON-массив
     val dynamicColor: Boolean = false,
     val fontKey: String = "default", // default | nunito | montserrat | lora | roboto_mono | comfortaa | caveat | custom:<id>

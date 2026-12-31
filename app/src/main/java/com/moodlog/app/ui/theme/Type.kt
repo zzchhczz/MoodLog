@@ -7,6 +7,7 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import com.moodlog.app.R
 import com.moodlog.app.domain.CustomFont
 import com.moodlog.app.domain.CustomFonts
@@ -67,4 +68,23 @@ object AppFonts {
     }
 }
 
-val AppTypography = Typography()
+/** Airy 2026 typography: medium display weights, tighter tracking on big numerals. */
+val AppTypography = Typography().let { base ->
+    base.copy(
+        displayLarge = base.displayLarge.copy(fontWeight = FontWeight.Medium, fontSize = 46.sp, lineHeight = 50.sp, letterSpacing = (-1.4).sp),
+        displayMedium = base.displayMedium.copy(fontWeight = FontWeight.Medium, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1.2).sp),
+        displaySmall = base.displaySmall.copy(fontWeight = FontWeight.Medium, fontSize = 33.sp, lineHeight = 38.sp, letterSpacing = (-0.8).sp),
+        headlineLarge = base.headlineLarge.copy(fontWeight = FontWeight.Medium, fontSize = 28.sp, lineHeight = 33.sp, letterSpacing = (-0.4).sp),
+        headlineMedium = base.headlineMedium.copy(fontWeight = FontWeight.Medium, fontSize = 24.sp, lineHeight = 29.sp, letterSpacing = (-0.3).sp),
+        headlineSmall = base.headlineSmall.copy(fontWeight = FontWeight.Medium, fontSize = 20.sp, lineHeight = 25.sp),
+        titleLarge = base.titleLarge.copy(fontWeight = FontWeight.Medium, fontSize = 19.sp, lineHeight = 24.sp),
+        titleMedium = base.titleMedium.copy(fontWeight = FontWeight.Medium, fontSize = 16.sp, lineHeight = 21.sp),
+        titleSmall = base.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp),
+        bodyLarge = base.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp),
+        bodyMedium = base.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+        bodySmall = base.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
+        labelLarge = base.labelLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 14.sp, lineHeight = 19.sp),
+        labelMedium = base.labelMedium.copy(fontWeight = FontWeight.Medium, fontSize = 12.sp, lineHeight = 16.sp),
+        labelSmall = base.labelSmall.copy(fontWeight = FontWeight.Medium, fontSize = 10.sp, lineHeight = 13.sp),
+    )
+}
