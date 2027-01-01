@@ -23,7 +23,9 @@
 -keep class org.bouncycastle.** { *; }
 -dontwarn org.bouncycastle.**
 -dontwarn javax.naming.**
--dontwarn javax.security.auth.**
+-dontwarn javax.security.**
+-dontwarn sun.security.**
+-dontwarn com.google.errorprone.annotations.**
 -dontwarn org.slf4j.**
 
 # Commons Net FTP/FTPS client.
