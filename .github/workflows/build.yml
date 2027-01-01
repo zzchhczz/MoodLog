@@ -130,6 +130,7 @@ jobs:
           - **Appearance screen** — glass depth, 10 accent palettes, mood colour palettes, face style, background, font, dock and colour-mode shortcuts.
 
           ### Highlights
+          - **Lighter APK**: R8 code shrinking and resource shrinking (about 21 MB → 9 MB).
           - Maximum customization: 10 accent palettes, glass depth, mood palettes, face styles, 7 built-in fonts + custom TTF/OTF import, background photo with dim/blur, floating dock and text scale.
           - Mood diary with notes, photos, voice notes, activities, calendar, statistics, goals, achievements, reports, widgets and reminders.
           - Local-first: no accounts, ads or cloud; optional end-to-end encrypted sync over your own FTP/FTPS/SFTP.
@@ -170,6 +171,7 @@ jobs:
           - **Экран «Оформление»** — глубина стекла, 10 акцентных палитр, палитры настроений, стиль смайликов и переходы к фону, шрифтам, доку и цветовому режиму.
 
           ### Возможности
+          - **Лёгкий APK**: R8-сжатие кода и ресурсов (около 21 МБ → 9 МБ).
           - Максимальная кастомизация: 10 акцентных палитр, глубина стекла, палитры настроений, стили лиц, 7 встроенных шрифтов + импорт своих TTF/OTF, фото фона с затемнением/размытием, плавающий док и масштаб текста.
           - Дневник с заметками, фото, голосовыми заметками, занятиями, календарём, статистикой, целями, достижениями, отчётами, виджетами и напоминаниями.
           - Приватность по умолчанию: без аккаунтов, рекламы и облака; опциональная сквозная шифрованная синхронизация через ваш FTP/FTPS/SFTP.
