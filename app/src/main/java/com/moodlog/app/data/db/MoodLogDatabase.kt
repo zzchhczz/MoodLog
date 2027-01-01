@@ -10,7 +10,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [MoodLevelEntity::class, EntryEntity::class, ActivityEntity::class, EntryActivityEntity::class, ReminderEntity::class, NoteTemplateEntity::class,
         GoalEntity::class, ImportantDayEntity::class, DayMetricEntity::class, QuickNoteEntity::class],
     version = 3,
-    exportSchema = true,
+    exportSchema = false,
 )
 @TypeConverters(Converters::class)
 abstract class MoodLogDatabase : RoomDatabase() {
