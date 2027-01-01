@@ -14,8 +14,8 @@ android {
         applicationId = "com.moodlog.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "2.0.0"
+        versionCode = 4
+        versionName = "2.0.1"
     }
     val ksFile = rootProject.file("keystore.properties")
     val ks = Properties().apply { if (ksFile.exists()) ksFile.inputStream().use { load(it) } }
@@ -29,7 +29,12 @@ android {
     }
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
             // Без keystore.properties release подписывается debug-ключом (только для проверки, не для публикации).
             signingConfig = if (ksFile.exists()) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
         }
